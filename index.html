@@ -2,156 +2,459 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pemesanan Jersey</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f3f5f9;
-      color: #172033;
-    }
-    header {
-      background: #172033;
-      color: white;
-      padding: 28px 20px;
-      text-align: center;
-    }
-    header h1 { margin: 0 0 8px; }
-    main {
-      max-width: 600px;
-      margin: 35px auto;
-      padding: 0 16px;
-    }
-    .card {
-      background: white;
-      padding: 25px;
-      border-radius: 15px;
-      box-shadow: 0 5px 25px #0000000d;
-    }
-    label {
-      display: block;
-      margin: 16px 0 7px;
-      font-weight: bold;
-    }
-    input, select {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #d5d9e2;
-      border-radius: 8px;
-      font-size: 15px;
-    }
-    button {
-      width: 100%;
-      margin-top: 22px;
-      padding: 14px;
-      border: 0;
-      border-radius: 8px;
-      background: #172033;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:disabled { opacity: .6; cursor: wait; }
-    #hasil { margin-top: 15px; text-align: center; }
-    footer {
-      text-align: center;
-      padding: 25px;
-      color: #687386;
-      font-size: 13px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jersey Data System</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f3f5f9;
+  color:#172033;
+}
+
+header{
+  background:#172033;
+  color:white;
+  text-align:center;
+  padding:35px 20px;
+}
+
+header h1{
+  margin:0 0 8px;
+  font-size:26px;
+}
+
+header p{
+  margin:0;
+  color:#d6dbea;
+}
+
+main{
+  max-width:600px;
+  margin:30px auto;
+  padding:0 16px;
+}
+
+.card{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 5px 25px #0000000d;
+}
+
+.card h2{
+  margin-top:0;
+}
+
+label{
+  display:block;
+  margin:18px 0 8px;
+  font-weight:bold;
+}
+
+select{
+  width:100%;
+  padding:13px;
+  border:1px solid #d5d9e2;
+  border-radius:8px;
+  font-size:15px;
+  background:white;
+}
+
+.sizes{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.size-option{
+  position:relative;
+}
+
+.size-option input{
+  position:absolute;
+  opacity:0;
+}
+
+.size-option span{
+  display:block;
+  padding:13px 5px;
+  text-align:center;
+  border:1px solid #d5d9e2;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.size-option input:checked+span{
+  background:#172033;
+  color:white;
+  border-color:#172033;
+}
+
+.size-option input:focus-visible+span{
+  outline:3px solid #8aa8e8;
+}
+
+.info{
+  background:#eef3ff;
+  padding:14px;
+  border-radius:9px;
+  margin-top:18px;
+  font-size:14px;
+  line-height:1.6;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  margin-top:22px;
+  border:0;
+  border-radius:8px;
+  background:#172033;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:disabled{
+  opacity:.6;
+  cursor:wait;
+}
+
+#hasil{
+  margin-top:16px;
+  text-align:center;
+  font-size:14px;
+  line-height:1.5;
+}
+
+footer{
+  text-align:center;
+  padding:25px;
+  color:#687386;
+  font-size:13px;
+}
+
+.loading{
+  color:#687386;
+  text-align:center;
+  padding:20px;
+}
+
+@media(max-width:400px){
+  .card{padding:19px}
+  header h1{font-size:22px}
+}
+</style>
 </head>
+
 <body>
 
 <header>
-  <h1>PEMESANAN JERSEY</h1>
-  <p>Formulir Pemesanan Jersey</p>
+  <h1>JERSEY DATA SYSTEM</h1>
+  <p>Formulir Pemilihan Ukuran Jersey</p>
 </header>
 
 <main>
-  <section class="card">
-    <h2>Form Pemesanan</h2>
+<section class="card">
 
-    <form id="formPesanan">
-      <label for="nama">Nama Pemesan</label>
-      <input id="nama" name="nama" required placeholder="Masukkan nama">
+  <h2>Data Peserta</h2>
+  <p>Silakan pilih nama dan tentukan ukuran jersey.</p>
 
-      <label for="ukuran">Ukuran Jersey</label>
-      <select id="ukuran" name="ukuran" required>
-        <option value="">Pilih ukuran</option>
-        <option>XS</option>
-        <option>S</option>
-        <option>M</option>
-        <option>L</option>
-        <option>XL</option>
-        <option>XXL</option>
-        <option>XXXL</option>
-      </select>
+  <div id="loading" class="loading">
+    Memuat daftar peserta...
+  </div>
 
-      <label for="jumlah">Jumlah Pesanan</label>
-      <input id="jumlah" name="jumlah" type="number"
-        min="1" value="1" required>
+  <div id="formArea" hidden>
 
-      <button id="tombol" type="submit">Kirim Pesanan</button>
-    </form>
+    <label for="nama">Nama Peserta</label>
+    <select id="nama">
+      <option value="">Pilih nama peserta</option>
+    </select>
 
-    <div id="hasil" role="status"></div>
-  </section>
+    <div id="recordInfo" hidden class="info"></div>
+
+    <label>Ukuran Jersey</label>
+    <div id="sizes" class="sizes"></div>
+
+    <button id="tombol" type="button" disabled>
+      Simpan Pilihan Ukuran
+    </button>
+
+  </div>
+
+  <div id="hasil" role="status"></div>
+
+</section>
 </main>
 
 <footer>
-  Sistem Pemesanan Jersey
+  Jersey Data System
 </footer>
 
 <script>
 const API_URL =
-  "https://jersey-data-system-v3a.mbahmans-jp.workers.dev";
+"https://jersey-data-system-v3a.mbahmans-jp.workers.dev";
 
-document.getElementById("formPesanan")
-.addEventListener("submit", async function(e) {
-  e.preventDefault();
+const namaSelect = document.getElementById("nama");
+const sizesArea = document.getElementById("sizes");
+const tombol = document.getElementById("tombol");
+const hasil = document.getElementById("hasil");
+const recordInfo = document.getElementById("recordInfo");
 
-  const tombol = document.getElementById("tombol");
-  const hasil = document.getElementById("hasil");
+let daftarUkuran = [];
+let dataPeserta = [];
+let recordAktif = null;
+let sedangMemuatRecord = false;
 
-  tombol.disabled = true;
-  tombol.textContent = "Mengirim...";
-  hasil.textContent = "";
+async function api(action, params = {}) {
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      action,
+      params
+    })
+  });
 
-  const data = {
-    nama: document.getElementById("nama").value.trim(),
-    ukuran: document.getElementById("ukuran").value,
-    jumlah: Number(document.getElementById("jumlah").value)
-  };
+  const result = await response.json();
 
+  if (!response.ok || result.success !== true) {
+    throw new Error(
+      result.message || "Terjadi kesalahan pada server."
+    );
+  }
+
+  return result.data;
+}
+
+function tampilkanPesan(pesan, warna = "#172033") {
+  hasil.textContent = pesan;
+  hasil.style.color = warna;
+}
+
+function renderUkuran(selected = "") {
+  sizesArea.innerHTML = "";
+
+  daftarUkuran.forEach((ukuran, index) => {
+    const label = document.createElement("label");
+    label.className = "size-option";
+
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "ukuran";
+    input.value = ukuran;
+    input.checked = ukuran === selected;
+    input.addEventListener("change", cekForm);
+
+    const span = document.createElement("span");
+    span.textContent = ukuran;
+
+    label.appendChild(input);
+    label.appendChild(span);
+
+    sizesArea.appendChild(label);
+  });
+
+  cekForm();
+}
+
+function ukuranTerpilih() {
+  const selected = document.querySelector(
+    'input[name="ukuran"]:checked'
+  );
+
+  return selected ? selected.value : "";
+}
+
+function cekForm() {
+  tombol.disabled =
+    !namaSelect.value ||
+    !ukuranTerpilih() ||
+    sedangMemuatRecord;
+}
+
+async function muatPeserta() {
   try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    });
+    const data = await api("getParticipantData");
 
-    const result = await response.json();
-
-    if (!response.ok || result.success === false) {
-      throw new Error(result.message || "Pesanan gagal dikirim");
+    if (
+      !data ||
+      !Array.isArray(data.names) ||
+      !Array.isArray(data.sizes)
+    ) {
+      throw new Error("Format data peserta tidak sesuai.");
     }
 
-    hasil.textContent = "Pesanan berhasil dikirim!";
-    hasil.style.color = "green";
-    this.reset();
+    dataPeserta = data.names;
+    daftarUkuran = data.sizes;
+
+    dataPeserta.forEach(nama => {
+      const option = document.createElement("option");
+      option.value = nama;
+      option.textContent = nama;
+      namaSelect.appendChild(option);
+    });
+
+    renderUkuran();
+
+    document.getElementById("loading").hidden = true;
+    document.getElementById("formArea").hidden = false;
+
   } catch (error) {
-    hasil.textContent = "Gagal: " + error.message;
-    hasil.style.color = "red";
-  } finally {
-    tombol.disabled = false;
-    tombol.textContent = "Kirim Pesanan";
+    document.getElementById("loading").textContent =
+      "Gagal memuat peserta: " + error.message;
   }
-});
+}
+
+async function pilihPeserta() {
+  const nama = namaSelect.value;
+
+  recordAktif = null;
+  sedangMemuatRecord = true;
+  recordInfo.hidden = true;
+  recordInfo.textContent = "";
+  renderUkuran();
+  tampilkanPesan("");
+
+  cekForm();
+
+  if (!nama) {
+    sedangMemuatRecord = false;
+    cekForm();
+    return;
+  }
+
+  tampilkanPesan("Memeriksa data ukuran peserta...");
+
+  try {
+    const record = await api(
+      "getParticipantRecord",
+      { name: nama }
+    );
+
+    // Mencegah hasil permintaan lama menimpa pilihan terbaru.
+    if (namaSelect.value !== nama) return;
+
+    recordAktif = record;
+
+    if (record.exists) {
+      recordInfo.textContent =
+        "Ukuran yang sudah tersimpan: " +
+        record.size +
+        ". Anda dapat mempertahankan atau mengubah ukuran.";
+
+      recordInfo.hidden = false;
+      renderUkuran(record.size);
+
+      tampilkanPesan(
+        "Data ukuran sebelumnya ditemukan.",
+        "#2563eb"
+      );
+
+    } else {
+      recordInfo.textContent =
+        "Anda belum memilih ukuran jersey.";
+
+      recordInfo.hidden = false;
+      renderUkuran();
+
+      tampilkanPesan(
+        "Silakan pilih ukuran jersey.",
+        "#172033"
+      );
+    }
+
+  } catch (error) {
+    if (namaSelect.value === nama) {
+      tampilkanPesan(error.message, "#dc2626");
+    }
+  } finally {
+    if (namaSelect.value === nama) {
+      sedangMemuatRecord = false;
+      cekForm();
+    }
+  }
+}
+
+async function simpanUkuran() {
+  const nama = namaSelect.value;
+  const ukuran = ukuranTerpilih();
+
+  if (!nama || !ukuran || sedangMemuatRecord) return;
+
+  const sudahAda = recordAktif && recordAktif.exists;
+
+  const konfirmasi = sudahAda
+    ? `Ukuran sebelumnya ${recordAktif.size}.
+
+Ukuran baru yang dipilih ${ukuran}.
+
+Apakah Anda yakin ingin menyimpan pilihan ini?`
+    : `Nama: ${nama}
+
+Ukuran: ${ukuran}
+
+Apakah data sudah benar dan ingin disimpan?`;
+
+  if (!confirm(konfirmasi)) return;
+
+  tombol.disabled = true;
+  tombol.textContent = "Menyimpan...";
+  tampilkanPesan("");
+
+  try {
+    const result = await api("saveSize", {
+      name: nama,
+      size: ukuran
+    });
+
+    tampilkanPesan(
+      result.message || "Ukuran berhasil disimpan.",
+      "#15803d"
+    );
+
+    // Ambil ulang catatan agar ukuran terakhir selalu akurat.
+    const record = await api(
+      "getParticipantRecord",
+      { name: nama }
+    );
+
+    if (namaSelect.value === nama) {
+      recordAktif = record;
+
+      recordInfo.textContent =
+        "Ukuran tersimpan: " +
+        record.size +
+        ". Anda dapat mempertahankan atau mengubah ukuran.";
+
+      recordInfo.hidden = false;
+      renderUkuran(record.size);
+    }
+
+  } catch (error) {
+    tampilkanPesan(
+      "Gagal menyimpan: " + error.message,
+      "#dc2626"
+    );
+  } finally {
+    tombol.textContent = "Simpan Pilihan Ukuran";
+    cekForm();
+  }
+}
+
+namaSelect.addEventListener("change", pilihPeserta);
+tombol.addEventListener("click", simpanUkuran);
+
+muatPeserta();
 </script>
 
 </body>
