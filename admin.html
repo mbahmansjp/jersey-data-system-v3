@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin | Jersey Data System</title>
+  <style>
+    :root{--navy:#102b50;--navy2:#173b68;--bg:#f3f6fb;--text:#172b45;--muted:#718096;--line:#e5eaf1;--white:#fff;--blue:#2563eb;--green:#16a34a;--amber:#d97706;--red:#dc2626;--shadow:0 12px 32px rgba(16,43,80,.09)}
+    *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    button,input,select{font:inherit}button{cursor:pointer}
+    .hidden{display:none!important}
+    .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#102b50,#1d4777)}
+    .login-card{width:min(420px,100%);background:#fff;border-radius:20px;padding:32px;box-shadow:0 24px 70px #061a3366}
+    .brand-mark{width:52px;height:52px;border-radius:15px;background:#eaf1fb;color:var(--navy);display:grid;place-items:center;font-size:25px;margin-bottom:18px}
+    .login-card h1{font-size:23px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;margin:0 0 25px}
+    .field{margin:15px 0}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:7px}
+    .field input{width:100%;padding:12px 13px;border:1px solid #d9e1ec;border-radius:10px;outline:none}
+    .field input:focus,.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb18}
+    .btn{border:0;border-radius:10px;padding:11px 15px;font-weight:650;transition:.15s}
+    .btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy2)}
+    .btn-light{background:#edf2f8;color:var(--navy)}.btn-danger{background:#fee2e2;color:#991b1b}
+    .btn-block{width:100%;margin-top:8px}.message{font-size:13px;margin-top:14px;min-height:18px;color:var(--red)}
+    .app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:248px;background:var(--navy);color:#fff;padding:23px 16px;display:flex;flex-direction:column;z-index:5}
+    .brand{display:flex;align-items:center;gap:11px;padding:0 9px 27px;border-bottom:1px solid #ffffff20}
+    .brand-icon{width:39px;height:39px;border-radius:11px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:20px}
+    .brand strong{font-size:13px;letter-spacing:.3px}.brand small{display:block;color:#bdcce0;font-size:10px;margin-top:4px}
+    .nav-label{font-size:10px;color:#91a8c4;letter-spacing:1.2px;font-weight:700;margin:25px 10px 10px}
+    .nav-btn{display:flex;align-items:center;gap:12px;color:#d8e3f0;text-decoration:none;border:0;background:transparent;padding:12px 13px;border-radius:10px;text-align:left;width:100%;font-size:13px;margin:2px 0}
+    .nav-btn .ico{width:18px;text-align:center;font-size:16px}.nav-btn.active,.nav-btn:hover{background:#ffffff18;color:#fff}
+    .sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff20;padding-top:15px}
+    .main{margin-left:248px;padding:27px 32px;max-width:1600px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:27px;gap:16px}
+    .topbar h1{font-size:25px;margin:0}.topbar p{font-size:13px;color:var(--muted);margin:6px 0 0}
+    .user-pill{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:12px;font-size:12px}
+    .avatar{width:30px;height:30px;border-radius:50%;background:#e7eef8;color:var(--navy);display:grid;place-items:center;font-weight:800}
+    .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:23px}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 3px 12px #102b5008}
+    .stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+    .stat-icon{width:35px;height:35px;border-radius:10px;display:grid;place-items:center;font-size:17px}
+    .stat strong{display:block;font-size:27px;margin-top:13px;letter-spacing:-.5px}.stat small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 12px #102b5008;overflow:hidden}
+    .panel-head{padding:19px 21px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+    .panel-head h2{font-size:15px;margin:0}.panel-head p{font-size:11px;color:var(--muted);margin:5px 0 0}
+    .tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    .search{border:1px solid #dce3ed;border-radius:9px;padding:10px 12px;min-width:220px;outline:none;font-size:12px}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:13px 20px;text-align:left;border-bottom:1px solid #edf0f5;font-size:12px}
+    th{background:#f9fbfd;color:#64748b;font-size:10px;text-transform:uppercase;letter-spacing:.6px}
+    tbody tr:hover{background:#fafcff}.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:700}
+    .badge-done{background:#dcfce7;color:#166534}.badge-pending{background:#fff3d6;color:#9a5b00}
+    .empty{padding:35px;text-align:center;color:var(--muted);font-size:13px}
+    .status{font-size:11px;color:var(--muted);padding:13px 20px}
+    .notice{padding:12px 14px;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:12px;margin-bottom:18px}
+    @media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:720px){.sidebar{position:static;width:auto;height:auto;padding:14px}.brand{padding-bottom:12px}.nav-label,.sidebar-bottom{display:none}.nav-list{display:flex;overflow:auto;gap:5px;margin-top:12px}.nav-btn{white-space:nowrap;width:auto;padding:9px 11px}.main{margin:0;padding:20px 14px}.topbar{align-items:flex-start}.topbar h1{font-size:21px}.user-pill{display:none}.cards{gap:10px}.stat{padding:14px}.stat strong{font-size:23px}.search{min-width:160px;width:100%}.tools{width:100%}.panel-head{align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <section id="loginScreen" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">👕</div>
+      <h1>Jersey Data System</h1>
+      <p class="sub">Masuk ke panel administrator</p>
+      <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" value="admin" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password admin" required></div>
+      <button id="loginButton" class="btn btn-primary btn-block" type="submit">Masuk ke Dashboard</button>
+      <div id="loginMessage" class="message" role="alert"></div>
+    </form>
+  </section>
+
+  <section id="appScreen" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-icon">👕</div><div><strong>JERSEY DATA SYSTEM</strong><small>ADMINISTRATOR PANEL</small></div></div>
+      <div class="nav-label">MENU UTAMA</div>
+      <div class="nav-list">
+        <button class="nav-btn active" type="button"><span class="ico">▦</span>Dashboard</button>
+        <button class="nav-btn" type="button" id="participantsNav"><span class="ico">♙</span>Data Peserta</button>
+        <button class="nav-btn" type="button" id="sizesNav"><span class="ico">▤</span>Rekap Ukuran</button>
+      </div>
+      <div class="sidebar-bottom"><button id="logoutButton" class="nav-btn" type="button"><span class="ico">↪</span>Logout</button></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><h1>Dashboard</h1><p>Ringkasan data pemesanan jersey</p></div>
+        <div class="user-pill"><span class="avatar">A</span><span><b>Administrator</b><br><span style="color:#718096">Akun Admin</span></span></div>
+      </header>
+      <div class="notice">Data ditampilkan berdasarkan database peserta dan rekap ukuran yang tersimpan.</div>
+      <section class="cards">
+        <article class="stat"><div class="stat-top"><span>Total Peserta</span><span class="stat-icon" style="background:#eaf1ff;color:#2563eb">♙</span></div><strong id="totalParticipants">0</strong><small>Nama dalam daftar master</small></article>
+        <article class="stat"><div class="stat-top"><span>Sudah Mengisi</span><span class="stat-icon" style="background:#e7f8ed;color:#16a34a">✓</span></div><strong id="filledParticipants">0</strong><small>Peserta sudah memilih ukuran</small></article>
+        <article class="stat"><div class="stat-top"><span>Belum Mengisi</span><span class="stat-icon" style="background:#fff4df;color:#d97706">◷</span></div><strong id="pendingParticipants">0</strong><small>Peserta belum memilih ukuran</small></article>
+        <article class="stat"><div class="stat-top"><span>Total Jersey</span><span class="stat-icon" style="background:#f2eaff;color:#7c3aed">👕</span></div><strong id="totalJerseys">0</strong><small>Jumlah rekap ukuran tersimpan</small></article>
+      </section>
+      <section class="panel" id="participantsPanel">
+        <div class="panel-head">
+          <div><h2>Data Peserta</h2><p>Daftar peserta dan status pengisian ukuran</p></div>
+          <div class="tools"><input id="searchInput" class="search" type="search" placeholder="Cari nama peserta..."><button id="refreshButton" class="btn btn-light" type="button">↻ Muat ulang</button></div>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th style="width:55px">No.</th><th>Nama Peserta</th><th>Ukuran</th><th>Status</th><th>Terakhir Update</th></tr></thead><tbody id="participantRows"><tr><td colspan="5" class="empty">Memuat data...</td></tr></tbody></table>
+        </div>
+        <div class="status" id="dataStatus">Menghubungkan ke server...</div>
+      </section>
+    </main>
+  </section>
+
+  <script>
+    // Endpoint backend Cloudflare Worker Jersey Data System V3
+    const API_URL = "https://jersey-data-system-v3a.mbahmans-jp.workers.dev/";
+    const SESSION_KEY = "jds_admin_token";
+    let adminToken = sessionStorage.getItem(SESSION_KEY) || "";
+    let appData = { names: [], records: [], sizes: [] };
+
+    async function apiRequest(action, params = {}) {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, params })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Permintaan ke server gagal.");
+      }
+      return result.data;
+    }
+
+    function showLogin(message = "") {
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("loginMessage").textContent = message;
+      document.getElementById("loginButton").disabled = false;
+      document.getElementById("loginButton").textContent = "Masuk ke Dashboard";
+    }
+
+    function showApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+    }
+
+    async function loadDashboard() {
+      document.getElementById("dataStatus").textContent = "Memuat data dari server...";
+      const data = await apiRequest("getAdminData", { token: adminToken });
+      appData = {
+        names: Array.isArray(data.names) ? data.names : [],
+        records: Array.isArray(data.records) ? data.records : [],
+        sizes: Array.isArray(data.sizes) ? data.sizes : []
+      };
+      renderDashboard();
+      document.getElementById("dataStatus").textContent =
+        `${appData.names.length} peserta terdaftar · ${appData.records.length} data ukuran tersimpan`;
+    }
+
+    function renderDashboard() {
+      const recordMap = new Map(appData.records.map(record => [String(record.name).trim(), record]));
+      const total = appData.names.length;
+      const filled = appData.names.filter(name => recordMap.has(String(name).trim())).length;
+      const jerseyCount = appData.records.length;
+      document.getElementById("totalParticipants").textContent = total;
+      document.getElementById("filledParticipants").textContent = filled;
+      document.getElementById("pendingParticipants").textContent = Math.max(0, total - filled);
+      document.getElementById("totalJerseys").textContent = jerseyCount;
+
+      const query = document.getElementById("searchInput").value.trim().toLocaleLowerCase("id");
+      const rows = appData.names
+        .filter(name => String(name).toLocaleLowerCase("id").includes(query))
+        .map((name, index) => ({ name, record: recordMap.get(String(name).trim()), index }));
+      const tbody = document.getElementById("participantRows");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty">Tidak ada peserta yang cocok.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((item, index) => {
+        const record = item.record;
+        const safeName = escapeHtml(item.name);
+        return `<tr>
+          <td>${index + 1}</td>
+          <td><b>${safeName}</b></td>
+          <td>${record ? `<b>${escapeHtml(record.size || "-")}</b>` : "—"}</td>
+          <td>${record ? '<span class="badge badge-done">Sudah mengisi</span>' : '<span class="badge badge-pending">Belum mengisi</span>'}</td>
+          <td>${record ? escapeHtml(record.updated || "-") : "—"}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("loginButton");
+      const message = document.getElementById("loginMessage");
+      button.disabled = true;
+      button.textContent = "Memeriksa...";
+      message.textContent = "";
+      try {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        const result = await apiRequest("loginAdmin", { username, password });
+        if (!result || !result.token) throw new Error("Token login tidak diterima dari server.");
+        adminToken = result.token;
+        sessionStorage.setItem(SESSION_KEY, adminToken);
+        document.getElementById("password").value = "";
+        showApp();
+        await loadDashboard();
+      } catch (error) {
+        message.textContent = error.message;
+        button.disabled = false;
+        button.textContent = "Masuk ke Dashboard";
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderDashboard);
+    document.getElementById("refreshButton").addEventListener("click", async () => {
+      const button = document.getElementById("refreshButton");
+      button.disabled = true;
+      button.textContent = "Memuat...";
+      try {
+        await loadDashboard();
+      } catch (error) {
+        document.getElementById("dataStatus").textContent = error.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = "↻ Muat ulang";
+      }
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      try { await apiRequest("logoutAdmin", { token: adminToken }); } catch (_) {}
+      sessionStorage.removeItem(SESSION_KEY);
+      adminToken = "";
+      appData = { names: [], records: [], sizes: [] };
+      showLogin("Anda telah keluar dari panel admin.");
+    });
+
+    async function initialize() {
+      if (!adminToken) return showLogin();
+      try {
+        const valid = await apiRequest("validateAdminSession", { token: adminToken });
+        if (!valid) throw new Error("Sesi admin telah berakhir.");
+        showApp();
+        await loadDashboard();
+      } catch (error) {
+        sessionStorage.removeItem(SESSION_KEY);
+        adminToken = "";
+        showLogin(error.message);
+      }
+    }
+
+    initialize();
+  </script>
+</body>
+</html>
