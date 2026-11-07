@@ -1,26 +1,45 @@
+
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
+  "Cache-Control": "no-store",
 };
 
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    const allowedOrigin = env.ALLOWED_ORIGIN || "*";
+    const configuredOrigins = (env.ALLOWED_ORIGIN || "*")
+      .split(",")
+      .map(value => value.trim())
+      .filter(Boolean);
 
+    const allowAll = configuredOrigins.includes("*");
     const originAllowed =
-      allowedOrigin === "*" || origin === allowedOrigin;
+      allowAll || configuredOrigins.includes(origin);
 
     const corsHeaders = {
-      "Access-Control-Allow-Origin":
-        allowedOrigin === "*" ? "*" : (originAllowed ? origin : "null"),
+      "Access-Control-Allow-Origin": allowAll
+        ? "*"
+        : originAllowed ? origin : "",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
       "Vary": "Origin",
     };
 
+    const jsonResponse = (data, status = 200) =>
+      new Response(JSON.stringify(data), {
+        status,
+        headers: {
+          ...JSON_HEADERS,
+          ...corsHeaders,
+        },
+      });
+
+    // CORS preflight
     if (request.method === "OPTIONS") {
       if (!originAllowed) {
-        return new Response("Origin tidak diizinkan.", { status: 403 });
+        return new Response("Origin tidak diizinkan.", {
+          status: 403,
+        });
       }
 
       return new Response(null, {
@@ -29,52 +48,46 @@ export default {
       });
     }
 
+    // Validasi metode
     if (request.method !== "POST") {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          message: "Metode permintaan tidak diizinkan.",
-        }),
-        {
-          status: 405,
-          headers: { ...JSON_HEADERS, ...corsHeaders },
-        }
-      );
+      return jsonResponse({
+        success: false,
+        message: "Metode permintaan tidak diizinkan.",
+      }, 405);
     }
 
+    // Validasi origin
     if (!originAllowed) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          message: "Origin tidak diizinkan.",
-        }),
-        {
-          status: 403,
-          headers: { ...JSON_HEADERS, ...corsHeaders },
-        }
-      );
+      return jsonResponse({
+        success: false,
+        message: "Origin tidak diizinkan.",
+      }, 403);
     }
 
+    // Validasi konfigurasi backend
     if (!env.GAS_API_URL) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          message: "Konfigurasi backend belum tersedia.",
-        }),
-        {
-          status: 500,
-          headers: { ...JSON_HEADERS, ...corsHeaders },
-        }
-      );
+      return jsonResponse({
+        success: false,
+        message: "Konfigurasi backend belum tersedia.",
+      }, 500);
     }
 
     try {
+      // Membaca permintaan frontend
       const body = await request.json();
 
-      if (!body || typeof body.action !== "string") {
-        throw new Error("Format permintaan API tidak valid.");
+      if (
+        !body ||
+        typeof body.action !== "string" ||
+        !body.action.trim()
+      ) {
+        return jsonResponse({
+          success: false,
+          message: "Action API tidak valid.",
+        }, 400);
       }
 
+      // Meneruskan permintaan ke Google Apps Script
       const upstream = await fetch(env.GAS_API_URL, {
         method: "POST",
         headers: {
@@ -86,27 +99,41 @@ export default {
 
       const responseText = await upstream.text();
 
-      return new Response(responseText, {
-        status: upstream.ok ? 200 : 502,
-        headers: {
-          ...JSON_HEADERS,
-          ...corsHeaders,
-        },
-      });
-    } catch (error) {
-      return new Response(
-        JSON.stringify({
+      // Memastikan respons backend berupa JSON
+      let responseData;
+
+      try {
+        responseData = JSON.parse(responseText);
+      } catch {
+        return jsonResponse({
           success: false,
-          message: error.message || "Gagal menghubungi backend.",
-        }),
-        {
-          status: 500,
-          headers: {
-            ...JSON_HEADERS,
-            ...corsHeaders,
-          },
-        }
+          message: "Respons backend bukan JSON yang valid.",
+        }, 502);
+      }
+
+      // Memastikan format respons sesuai kontrak API
+      if (
+        !responseData ||
+        typeof responseData.success !== "boolean"
+      ) {
+        return jsonResponse({
+          success: false,
+          message: "Format respons backend tidak sesuai.",
+        }, 502);
+      }
+
+      // Mengembalikan respons GAS ke frontend
+      return jsonResponse(
+        responseData,
+        upstream.ok ? 200 : 502
       );
+
+    } catch (error) {
+      return jsonResponse({
+        success: false,
+        message: error.message ||
+          "Gagal menghubungi backend.",
+      }, 500);
     }
   },
 };
