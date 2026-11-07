@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pemesanan Jersey</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f5f9;
+      color: #172033;
+    }
+    header {
+      background: #172033;
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 8px; }
+    main {
+      max-width: 600px;
+      margin: 35px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 25px #0000000d;
+    }
+    label {
+      display: block;
+      margin: 16px 0 7px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #d5d9e2;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #172033;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    #hasil { margin-top: 15px; text-align: center; }
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #687386;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>PEMESANAN JERSEY</h1>
+  <p>Formulir Pemesanan Jersey</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Form Pemesanan</h2>
+
+    <form id="formPesanan">
+      <label for="nama">Nama Pemesan</label>
+      <input id="nama" name="nama" required placeholder="Masukkan nama">
+
+      <label for="ukuran">Ukuran Jersey</label>
+      <select id="ukuran" name="ukuran" required>
+        <option value="">Pilih ukuran</option>
+        <option>XS</option>
+        <option>S</option>
+        <option>M</option>
+        <option>L</option>
+        <option>XL</option>
+        <option>XXL</option>
+        <option>XXXL</option>
+      </select>
+
+      <label for="jumlah">Jumlah Pesanan</label>
+      <input id="jumlah" name="jumlah" type="number"
+        min="1" value="1" required>
+
+      <button id="tombol" type="submit">Kirim Pesanan</button>
+    </form>
+
+    <div id="hasil" role="status"></div>
+  </section>
+</main>
+
+<footer>
+  Sistem Pemesanan Jersey
+</footer>
+
+<script>
+const API_URL =
+  "https://jersey-data-system-v3a.mbahmans-jp.workers.dev";
+
+document.getElementById("formPesanan")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const tombol = document.getElementById("tombol");
+  const hasil = document.getElementById("hasil");
+
+  tombol.disabled = true;
+  tombol.textContent = "Mengirim...";
+  hasil.textContent = "";
+
+  const data = {
+    nama: document.getElementById("nama").value.trim(),
+    ukuran: document.getElementById("ukuran").value,
+    jumlah: Number(document.getElementById("jumlah").value)
+  };
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || result.success === false) {
+      throw new Error(result.message || "Pesanan gagal dikirim");
+    }
+
+    hasil.textContent = "Pesanan berhasil dikirim!";
+    hasil.style.color = "green";
+    this.reset();
+  } catch (error) {
+    hasil.textContent = "Gagal: " + error.message;
+    hasil.style.color = "red";
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Kirim Pesanan";
+  }
+});
+</script>
+
+</body>
+</html>
