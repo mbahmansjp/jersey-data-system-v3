@@ -1,0 +1,446 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemesanan Jersey | JDS V3</title>
+
+<style>
+:root {
+  --navy:#09285c;
+  --gold:#cda541;
+  --bg:#f3f5f9;
+  --text:#172033;
+}
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+header {
+  background:var(--navy);
+  color:white;
+  padding:28px 20px 65px;
+  text-align:center;
+  border-bottom:5px solid var(--gold);
+}
+
+.brand {
+  font-size:12px;
+  letter-spacing:3px;
+  color:#e3c77d;
+  font-weight:bold;
+}
+
+header h1 {
+  margin:15px 0 8px;
+  font-size:27px;
+}
+
+header p {
+  margin:0;
+  color:#dce5f5;
+  font-size:14px;
+}
+
+.container {
+  max-width:650px;
+  margin:-35px auto 30px;
+  padding:0 16px;
+}
+
+.card {
+  background:white;
+  padding:26px;
+  border-radius:16px;
+  box-shadow:0 8px 35px #17203312;
+}
+
+.section-title {
+  font-size:20px;
+  margin:0 0 8px;
+}
+
+.description {
+  font-size:13px;
+  color:#778196;
+  line-height:1.6;
+  margin-bottom:23px;
+}
+
+label {
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin:18px 0 8px;
+}
+
+input, select {
+  width:100%;
+  padding:14px;
+  border:1px solid #dce1e9;
+  border-radius:9px;
+  background:white;
+  font-size:15px;
+  outline:none;
+}
+
+input:focus, select:focus {
+  border-color:var(--navy);
+}
+
+.status {
+  padding:13px;
+  border-radius:9px;
+  font-size:13px;
+  margin-top:15px;
+  display:none;
+  line-height:1.6;
+}
+
+.info {
+  background:#edf4ff;
+  color:#174581;
+}
+
+.success {
+  background:#e8f8ed;
+  color:#176b37;
+}
+
+.error {
+  background:#fff0f0;
+  color:#a52c2c;
+}
+
+.warning {
+  background:#fff7e5;
+  color:#805d10;
+}
+
+button {
+  width:100%;
+  border:0;
+  padding:15px;
+  margin-top:22px;
+  border-radius:9px;
+  background:var(--navy);
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.55;
+  cursor:wait;
+}
+
+.secondary {
+  background:#e9edf4;
+  color:var(--navy);
+  margin-top:10px;
+}
+
+.guide {
+  margin-top:18px;
+  background:#f8f9fc;
+  padding:16px;
+  border-radius:10px;
+  font-size:13px;
+  line-height:1.7;
+  color:#606b7e;
+}
+
+footer {
+  text-align:center;
+  padding:20px;
+  color:#8b93a3;
+  font-size:12px;
+}
+
+@media(max-width:480px) {
+  header h1 {font-size:23px;}
+  .card {padding:20px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">JERSEY DATA SYSTEM V3</div>
+  <h1>PEMESANAN JERSEY</h1>
+  <p>Silakan lengkapi data ukuran jersey Anda</p>
+</header>
+
+<main class="container">
+<section class="card">
+
+  <h2 class="section-title">Formulir Pemesanan</h2>
+  <p class="description">
+    Pilih nama Anda dari daftar peserta, kemudian tentukan
+    ukuran jersey yang sesuai.
+  </p>
+
+  <div id="loading" class="status info">
+    Mengambil daftar peserta...
+  </div>
+
+  <form id="orderForm">
+
+    <label for="nama">Nama Peserta</label>
+    <input
+      id="nama"
+      list="daftarNama"
+      placeholder="Ketik atau cari nama Anda..."
+      autocomplete="off"
+      required
+    >
+    <datalist id="daftarNama"></datalist>
+
+    <label for="ukuran">Ukuran Jersey</label>
+    <select id="ukuran" required disabled>
+      <option value="">Pilih ukuran jersey</option>
+    </select>
+
+    <div id="recordStatus" class="status"></div>
+
+    <button id="submitBtn" type="submit" disabled>
+      Simpan Pilihan Ukuran
+    </button>
+
+  </form>
+
+  <div id="result" class="status"></div>
+
+  <div class="guide">
+    <strong>Panduan Pemesanan</strong><br>
+    1. Gunakan nama sesuai daftar peserta.<br>
+    2. Pastikan ukuran jersey sudah sesuai.<br>
+    3. Periksa kembali sebelum menyimpan.<br>
+    4. Jika sudah pernah mengisi, Anda dapat
+    memperbarui pilihan ukuran.
+  </div>
+
+</section>
+</main>
+
+<footer>
+  Jersey Data System V3<br>
+  Sistem Informasi Pemesanan Jersey
+</footer>
+
+<script src="js/api.js"></script>
+
+<script>
+const namaInput = document.getElementById("nama");
+const ukuranSelect = document.getElementById("ukuran");
+const daftarNama = document.getElementById("daftarNama");
+const submitBtn = document.getElementById("submitBtn");
+const recordStatus = document.getElementById("recordStatus");
+const result = document.getElementById("result");
+const loading = document.getElementById("loading");
+const form = document.getElementById("orderForm");
+
+let peserta = [];
+let ukuranTersedia = [];
+let selectedName = "";
+let checking = false;
+
+function showMessage(element, message, type) {
+  element.className = "status " + type;
+  element.textContent = message;
+  element.style.display = "block";
+}
+
+function hideMessage(element) {
+  element.style.display = "none";
+}
+
+function updateButton() {
+  submitBtn.disabled =
+    !selectedName ||
+    !ukuranSelect.value ||
+    checking;
+}
+
+async function loadParticipants() {
+  try {
+    loading.style.display = "block";
+
+    const data = await ParticipantAPI.getData();
+
+    peserta = data.names || [];
+    ukuranTersedia = data.sizes || [];
+
+    daftarNama.innerHTML = "";
+
+    peserta.forEach(name => {
+      const option = document.createElement("option");
+      option.value = name;
+      daftarNama.appendChild(option);
+    });
+
+    ukuranSelect.innerHTML =
+      '<option value="">Pilih ukuran jersey</option>';
+
+    ukuranTersedia.forEach(size => {
+      const option = document.createElement("option");
+      option.value = size;
+      option.textContent = size;
+      ukuranSelect.appendChild(option);
+    });
+
+    ukuranSelect.disabled = false;
+
+    if (peserta.length === 0) {
+      showMessage(
+        loading,
+        "Daftar peserta masih kosong. Hubungi administrator.",
+        "warning"
+      );
+    } else {
+      hideMessage(loading);
+    }
+
+  } catch (error) {
+    showMessage(
+      loading,
+      "Gagal mengambil daftar peserta: " + error.message,
+      "error"
+    );
+  }
+}
+
+async function checkParticipant() {
+  const name = namaInput.value.trim();
+
+  selectedName = "";
+  checking = true;
+  ukuranSelect.value = "";
+  hideMessage(recordStatus);
+  hideMessage(result);
+  updateButton();
+
+  if (!name) {
+    checking = false;
+    updateButton();
+    return;
+  }
+
+  if (!peserta.includes(name)) {
+    showMessage(
+      recordStatus,
+      "Nama tidak ditemukan. Silakan pilih nama sesuai daftar peserta.",
+      "warning"
+    );
+
+    checking = false;
+    updateButton();
+    return;
+  }
+
+  try {
+    const data = await ParticipantAPI.getRecord({
+      name: name
+    });
+
+    selectedName = name;
+
+    if (data.exists) {
+      ukuranSelect.value = data.size;
+
+      showMessage(
+        recordStatus,
+        "Anda sudah memiliki pilihan ukuran " +
+        data.size +
+        ". Anda dapat mengubahnya jika diperlukan.",
+        "info"
+      );
+    } else {
+      showMessage(
+        recordStatus,
+        "Nama ditemukan. Silakan pilih ukuran jersey Anda.",
+        "success"
+      );
+    }
+
+  } catch (error) {
+    showMessage(
+      recordStatus,
+      "Gagal memeriksa data: " + error.message,
+      "error"
+    );
+  } finally {
+    checking = false;
+    updateButton();
+  }
+}
+
+namaInput.addEventListener("change", checkParticipant);
+
+namaInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    checkParticipant();
+  }
+});
+
+ukuranSelect.addEventListener("change", updateButton);
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!selectedName || !ukuranSelect.value) return;
+
+  const confirmed = confirm(
+    "Simpan ukuran " + ukuranSelect.value +
+    " untuk " + selectedName + "?"
+  );
+
+  if (!confirmed) return;
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Menyimpan...";
+
+  try {
+    const response = await ParticipantAPI.saveSize({
+      name: selectedName,
+      size: ukuranSelect.value
+    });
+
+    showMessage(
+      result,
+      response.message || "Ukuran berhasil disimpan.",
+      "success"
+    );
+
+    showMessage(
+      recordStatus,
+      "Ukuran terbaru Anda: " + ukuranSelect.value,
+      "info"
+    );
+
+  } catch (error) {
+    showMessage(
+      result,
+      "Gagal menyimpan: " + error.message,
+      "error"
+    );
+  } finally {
+    submitBtn.textContent = "Simpan Pilihan Ukuran";
+    updateButton();
+  }
+});
+
+loadParticipants();
+</script>
+
+</body>
+</html>
