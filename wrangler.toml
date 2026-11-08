@@ -1,4 +1,4 @@
-name = "jersey-data-system-v3a"
+name = "jerseysdntel02"
 main = "worker/src/index.js"
 compatibility_date = "2026-11-07"
 
