@@ -16,6 +16,17 @@
     .field{margin:15px 0}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:7px}
     .field input{width:100%;padding:12px 13px;border:1px solid #d9e1ec;border-radius:10px;outline:none}
     .field input:focus,.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb18}
+    .password-wrap{position:relative;display:flex;align-items:center}
+    .password-wrap input{padding-right:58px}
+    .password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:32px;height:30px;display:grid;place-items:center;margin:0;padding:5px;border:0;border-radius:3px;background:transparent;color:#08a6b5;cursor:pointer}
+    .password-toggle:hover{background:rgba(8,166,181,.09);transform:translateY(-50%)}
+    .eye-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .password-toggle.is-hidden .eye-icon:after{content:""}
+    .password-toggle.is-hidden .eye-icon{opacity:.9}
+    .password-toggle.is-hidden{position:absolute}
+    .password-toggle.is-hidden::after{content:"";position:absolute;width:23px;height:2px;background:currentColor;transform:rotate(-43deg);border-radius:2px}
+    .password-toggle:hover{background:rgba(8,166,181,.09);transform:translateY(-50%)}
+    .password-toggle:focus-visible{outline:2px solid #08a6b5;outline-offset:2px}
     .btn{border:0;border-radius:10px;padding:11px 15px;font-weight:650;transition:.15s}
     .btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy2)}
     .btn-light{background:#edf2f8;color:var(--navy)}.btn-danger{background:#fee2e2;color:#991b1b}
@@ -133,7 +144,9 @@
       <h1>Sign In</h1>
       <p class="sub">Masuk ke panel administrator</p>
       <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" value="admin" placeholder="Username" required></div>
-      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" required></div>
+      <div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" required><button id="togglePassword" class="password-toggle" type="button" aria-label="Tampilkan password" aria-pressed="false" title="Tampilkan password">
+              <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6.5 9.8-6.5 9.8 6.5 9.8 6.5-3.5 6.5-9.8 6.5S2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button></div></div>
       <button id="loginButton" class="btn btn-primary btn-block" type="submit">Log In</button>
       <div id="loginMessage" class="message" role="alert"></div>
       <div class="login-foot"><span>♙ &nbsp;Akses khusus administrator</span><span>JDS Admin</span></div>
@@ -150,6 +163,7 @@
         <button class="nav-btn" type="button" data-page="participants"><span class="ico">♙</span>Data Peserta</button>
         <button class="nav-btn" type="button" data-page="sizes"><span class="ico">▤</span>Rekap Ukuran</button>
         <button class="nav-btn" type="button" data-page="reports"><span class="ico">⇩</span>Laporan &amp; Ekspor</button>
+        <button class="nav-btn" type="button" data-page="reset"><span class="ico">↻</span>Reset Data Ukuran</button>
       </div>
       <div class="sidebar-bottom"><button id="logoutButton" class="nav-btn" type="button"><span class="ico">↪</span>Logout</button></div>
     </aside>
@@ -231,6 +245,37 @@
           <div class="panel-head"><div><h2>Informasi Laporan</h2><p>Ringkasan data yang akan digunakan saat ekspor</p></div><button id="reportsRefreshButton" class="btn btn-light" type="button">↻ Perbarui Data</button></div>
           <div style="padding:20px;font-size:13px;color:#64748b;line-height:1.8" id="reportsSummary">Memuat informasi laporan...</div>
           <div class="status" id="exportStatus">File Excel dibuat langsung dari data terbaru yang diterima dari server.</div>
+        </section>
+      </section>
+
+      <section id="resetPage" class="page-view hidden">
+        <header class="topbar">
+          <div><h1>Reset Data Ukuran</h1><p>Hapus seluruh isian ukuran jersey untuk memulai pendataan dari awal</p></div>
+          <div class="user-pill"><span class="avatar">A</span><span><b>Administrator</b><br><span style="color:#718096">Akun Admin</span></span></div>
+        </header>
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>Reset Isian Ukuran Jersey</h2><p>Daftar nama peserta tidak akan dihapus</p></div>
+          </div>
+          <div style="padding:20px">
+            <div class="notice" style="background:#fff5e8;color:#945b08;border-left-color:#e6a23c">
+              <b>Perhatian:</b> tindakan ini akan menghapus seluruh data ukuran jersey yang sudah tersimpan. Daftar nama pada master peserta tetap aman dan tidak berubah. Data yang sudah dihapus tidak dapat dipulihkan melalui panel ini.
+            </div>
+            <div class="cards" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:18px 0">
+              <article class="stat">
+                <div class="stat-top"><span>Data ukuran tersimpan</span><span class="stat-icon" style="background:#fff0e6;color:#c46b22">▤</span></div>
+                <strong id="resetRecordCount">0</strong>
+                <small>Catatan yang akan dihapus</small>
+              </article>
+              <article class="stat">
+                <div class="stat-top"><span>Daftar peserta</span><span class="stat-icon" style="background:#e7f8ed;color:#16a34a">♙</span></div>
+                <strong id="resetParticipantCount">0</strong>
+                <small>Nama peserta yang tetap dipertahankan</small>
+              </article>
+            </div>
+            <button id="resetDataButton" class="btn btn-primary" type="button" style="background:#c65353;color:#fff;max-width:230px">Reset Semua Ukuran</button>
+            <div id="resetStatus" class="status" role="status" aria-live="polite">Pastikan data sudah diekspor jika masih diperlukan.</div>
+          </div>
         </section>
       </section>
     </main>
@@ -342,6 +387,10 @@
       document.getElementById("dataStatus").textContent =
         `${appData.names.length} peserta terdaftar · ${appData.records.length} data ukuran tersimpan`;
       const pendingCount = Math.max(0, total - filled);
+      const resetRecordCount = document.getElementById("resetRecordCount");
+      const resetParticipantCount = document.getElementById("resetParticipantCount");
+      if (resetRecordCount) resetRecordCount.textContent = jerseyCount;
+      if (resetParticipantCount) resetParticipantCount.textContent = total;
       const reportsSummary = document.getElementById("reportsSummary");
       if (reportsSummary) {
         reportsSummary.textContent =
@@ -350,13 +399,13 @@
     }
 
     function switchPage(page) {
-      ["dashboard", "participants", "sizes", "reports"].forEach(name => {
+      ["dashboard", "participants", "sizes", "reports", "reset"].forEach(name => {
         document.getElementById(name + "Page").classList.toggle("hidden", name !== page);
       });
       document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
         button.classList.toggle("active", button.dataset.page === page);
       });
-      const titles = { dashboard: "Dashboard", participants: "Data Peserta", sizes: "Rekap Ukuran", reports: "Laporan & Ekspor" };
+      const titles = { dashboard: "Dashboard", participants: "Data Peserta", sizes: "Rekap Ukuran", reports: "Laporan & Ekspor", reset: "Reset Data Ukuran" };
       document.title = `${titles[page]} | Jersey Data System`;
     }
 
@@ -586,6 +635,17 @@
       })[char]);
     }
 
+    document.getElementById("togglePassword").addEventListener("click", () => {
+      const passwordInput = document.getElementById("password");
+      const toggle = document.getElementById("togglePassword");
+      const showPassword = passwordInput.type === "password";
+      passwordInput.type = showPassword ? "text" : "password";
+      toggle.classList.toggle("is-hidden", !showPassword);
+      toggle.setAttribute("aria-label", showPassword ? "Sembunyikan password" : "Tampilkan password");
+      toggle.setAttribute("title", showPassword ? "Sembunyikan password" : "Tampilkan password");
+      toggle.setAttribute("aria-pressed", String(showPassword));
+    });
+
     document.getElementById("loginForm").addEventListener("submit", async event => {
       event.preventDefault();
       const button = document.getElementById("loginButton");
@@ -679,6 +739,39 @@
       } finally {
         saveButton.disabled = false;
         saveButton.textContent = "Simpan Perubahan";
+      }
+    });
+
+    document.getElementById("resetDataButton").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      const count = appData.records.length;
+      if (count === 0) {
+        document.getElementById("resetStatus").textContent = "Tidak ada data ukuran yang perlu direset.";
+        return;
+      }
+
+      const confirmation = prompt(
+        `Anda akan menghapus ${count} data ukuran jersey. Daftar nama peserta tetap aman.\\n\\nKetik RESET untuk melanjutkan:`
+      );
+      if (confirmation !== "RESET") {
+        document.getElementById("resetStatus").textContent = "Reset dibatalkan. Tidak ada data yang diubah.";
+        return;
+      }
+
+      button.disabled = true;
+      const originalText = button.textContent;
+      button.textContent = "Mereset data...";
+      document.getElementById("resetStatus").textContent = "Mengirim perintah reset ke server...";
+      try {
+        const result = await apiRequest("resetAdminSizeData", { token: adminToken });
+        await loadDashboard();
+        document.getElementById("resetStatus").textContent =
+          result && result.message ? result.message : "Reset berhasil. Seluruh isian ukuran telah dikosongkan dan daftar peserta tetap dipertahankan.";
+      } catch (error) {
+        document.getElementById("resetStatus").textContent = "Reset gagal: " + error.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = originalText;
       }
     });
 
