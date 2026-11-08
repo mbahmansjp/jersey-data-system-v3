@@ -64,6 +64,11 @@
     @media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:720px){.login-wrap{padding:18px}.login-card{width:min(360px,100%);padding:28px 22px 22px}.sidebar{position:static;width:auto;height:auto;padding:14px}.brand{padding-bottom:12px}.nav-label,.sidebar-bottom{display:none}.nav-list{display:flex;overflow:auto;gap:5px;margin-top:12px}.nav-btn{white-space:nowrap;width:auto;padding:9px 11px}.main{margin:0;padding:20px 14px}.topbar{align-items:flex-start}.topbar h1{font-size:21px}.user-pill{display:none}.cards{gap:10px}.stat{padding:14px}.stat strong{font-size:23px}.search{min-width:160px;width:100%}.tools{width:100%}.panel-head{align-items:flex-start}}
 
+
+    .back-participant{display:block;margin-top:19px;text-align:center;color:#a9c6e7;font-size:11px;text-decoration:none;transition:color .15s ease}
+    .back-participant:hover{color:#fff;text-decoration:underline}
+    .back-participant:focus-visible{outline:2px solid #08a6b5;outline-offset:4px;border-radius:2px}
+
     /* V6: penyegaran visual area aplikasi setelah login */
     body{background:#f1f3f6;color:#27313c}
     .sidebar{background:#29313a;color:#eef2f6;border-right:1px solid #202831;padding:24px 16px}
@@ -122,7 +127,8 @@
   <section id="loginScreen" class="login-wrap">
     <form id="loginForm" class="login-card">
       <div class="login-brand" aria-label="Jersey Data System">
-               <strong>Jersey Data System</strong>
+        
+        <strong>Jersey Data System</strong>
       </div>
       <h1>Sign In</h1>
       <p class="sub">Masuk ke panel administrator</p>
@@ -131,6 +137,7 @@
       <button id="loginButton" class="btn btn-primary btn-block" type="submit">Log In</button>
       <div id="loginMessage" class="message" role="alert"></div>
       <div class="login-foot"><span>♙ &nbsp;Akses khusus administrator</span><span>JDS Admin</span></div>
+      <a class="back-participant" href="./index.html">← Kembali ke Form Pemesanan</a>
     </form>
   </section>
 
