@@ -82,6 +82,7 @@
         <button class="nav-btn active" type="button" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
         <button class="nav-btn" type="button" data-page="participants"><span class="ico">♙</span>Data Peserta</button>
         <button class="nav-btn" type="button" data-page="sizes"><span class="ico">▤</span>Rekap Ukuran</button>
+        <button class="nav-btn" type="button" data-page="reports"><span class="ico">⇩</span>Laporan &amp; Ekspor</button>
       </div>
       <div class="sidebar-bottom"><button id="logoutButton" class="nav-btn" type="button"><span class="ico">↪</span>Logout</button></div>
     </aside>
@@ -132,6 +133,39 @@
           <div class="status" id="sizeTotal">Total jersey: 0</div>
         </section>
       </section>
+
+      <section id="reportsPage" class="page-view hidden">
+        <header class="topbar">
+          <div><h1>Laporan &amp; Ekspor</h1><p>Unduh laporan terbaru untuk administrasi dan pemesanan konveksi</p></div>
+          <div class="user-pill"><span class="avatar">A</span><span><b>Administrator</b><br><span style="color:#718096">Akun Admin</span></span></div>
+        </header>
+        <div class="notice">Setiap ekspor akan memuat ulang data dari server terlebih dahulu agar laporan menggunakan data terbaru.</div>
+        <section class="cards">
+          <article class="stat">
+            <div class="stat-top"><span>Data Seluruh Peserta</span><span class="stat-icon" style="background:#eaf1ff;color:#2563eb">▤</span></div>
+            <strong style="font-size:18px">Laporan Peserta</strong>
+            <small>Nama, ukuran, status, dan tanggal pembaruan</small>
+            <button class="btn btn-primary btn-block export-button" type="button" data-export="participants">Unduh Excel</button>
+          </article>
+          <article class="stat">
+            <div class="stat-top"><span>Rekap Pesanan</span><span class="stat-icon" style="background:#f2eaff;color:#7c3aed">▥</span></div>
+            <strong style="font-size:18px">Rekap Ukuran</strong>
+            <small>Jumlah dan persentase setiap ukuran jersey</small>
+            <button class="btn btn-primary btn-block export-button" type="button" data-export="sizes">Unduh Excel</button>
+          </article>
+          <article class="stat">
+            <div class="stat-top"><span>Data Belum Lengkap</span><span class="stat-icon" style="background:#fff4df;color:#d97706">◷</span></div>
+            <strong style="font-size:18px">Belum Mengisi</strong>
+            <small>Daftar peserta yang belum memilih ukuran</small>
+            <button class="btn btn-primary btn-block export-button" type="button" data-export="pending">Unduh Excel</button>
+          </article>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>Informasi Laporan</h2><p>Ringkasan data yang akan digunakan saat ekspor</p></div><button id="reportsRefreshButton" class="btn btn-light" type="button">↻ Perbarui Data</button></div>
+          <div style="padding:20px;font-size:13px;color:#64748b;line-height:1.8" id="reportsSummary">Memuat informasi laporan...</div>
+          <div class="status" id="exportStatus">File Excel dibuat langsung dari data terbaru yang diterima dari server.</div>
+        </section>
+      </section>
     </main>
 
     <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle">
@@ -147,6 +181,7 @@
     </div>
   </section>
 
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script>
     // Endpoint backend Cloudflare Worker Jersey Data System V3
     const API_URL = "https://jersey-data-system-v3a.mbahmans-jp.workers.dev/";
@@ -239,16 +274,22 @@
       document.getElementById("sizeTotal").textContent = `Total jersey: ${jerseyCount}`;
       document.getElementById("dataStatus").textContent =
         `${appData.names.length} peserta terdaftar · ${appData.records.length} data ukuran tersimpan`;
+      const pendingCount = Math.max(0, total - filled);
+      const reportsSummary = document.getElementById("reportsSummary");
+      if (reportsSummary) {
+        reportsSummary.textContent =
+          `Data saat ini: ${total} peserta terdaftar, ${filled} sudah mengisi, ${pendingCount} belum mengisi, dan ${jerseyCount} catatan ukuran tersimpan.`;
+      }
     }
 
     function switchPage(page) {
-      ["dashboard", "participants", "sizes"].forEach(name => {
+      ["dashboard", "participants", "sizes", "reports"].forEach(name => {
         document.getElementById(name + "Page").classList.toggle("hidden", name !== page);
       });
       document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
         button.classList.toggle("active", button.dataset.page === page);
       });
-      const titles = { dashboard: "Dashboard", participants: "Data Peserta", sizes: "Rekap Ukuran" };
+      const titles = { dashboard: "Dashboard", participants: "Data Peserta", sizes: "Rekap Ukuran", reports: "Laporan & Ekspor" };
       document.title = `${titles[page]} | Jersey Data System`;
     }
 
@@ -265,6 +306,82 @@
     function closeEditModal() {
       document.getElementById("editModal").classList.add("hidden");
     }
+    function getReportData() {
+      const recordMap = new Map(appData.records.map(record => [String(record.name).trim(), record]));
+      const participants = appData.names.map((name, index) => {
+        const record = recordMap.get(String(name).trim());
+        return {
+          "No.": index + 1,
+          "Nama Peserta": name,
+          "Ukuran Jersey": record ? record.size : "",
+          "Status": record ? "Sudah mengisi" : "Belum mengisi",
+          "Tanggal Update": record ? (record.updated || "") : ""
+        };
+      });
+      const counts = Object.fromEntries(appData.sizes.map(size => [size, 0]));
+      appData.records.forEach(record => {
+        if (Object.prototype.hasOwnProperty.call(counts, record.size)) counts[record.size]++;
+      });
+      const total = appData.records.length;
+      const sizes = appData.sizes.map(size => ({
+        "Ukuran Jersey": size,
+        "Jumlah Pesanan": counts[size] || 0,
+        "Persentase": total ? `${((counts[size] || 0) / total * 100).toFixed(1)}%` : "0.0%"
+      }));
+      const pending = participants.filter(item => item["Status"] === "Belum mengisi");
+      return { participants, sizes, pending };
+    }
+
+    async function exportExcel(type, button) {
+      const status = document.getElementById("exportStatus");
+      if (!window.XLSX) {
+        status.textContent = "Pustaka Excel belum berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman.";
+        return;
+      }
+      const originalText = button.textContent;
+      button.disabled = true;
+      button.textContent = "Menyiapkan...";
+      status.textContent = "Mengambil data terbaru dari server...";
+      try {
+        await loadDashboard();
+        const report = getReportData();
+        const workbook = XLSX.utils.book_new();
+        const date = new Date().toISOString().slice(0, 10);
+        let rows;
+        let sheetName;
+        let fileName;
+
+        if (type === "participants") {
+          rows = report.participants;
+          sheetName = "Data Peserta";
+          fileName = `Jersey_Data_Peserta_${date}.xlsx`;
+        } else if (type === "sizes") {
+          rows = report.sizes;
+          sheetName = "Rekap Ukuran";
+          fileName = `Jersey_Rekap_Ukuran_${date}.xlsx`;
+        } else {
+          rows = report.pending;
+          sheetName = "Belum Mengisi";
+          fileName = `Jersey_Belum_Mengisi_${date}.xlsx`;
+        }
+
+        const worksheet = XLSX.utils.json_to_sheet(rows.length ? rows : [{ Keterangan: "Tidak ada data untuk laporan ini." }]);
+        worksheet["!cols"] = type === "participants"
+          ? [{ wch: 7 }, { wch: 35 }, { wch: 18 }, { wch: 20 }, { wch: 23 }]
+          : type === "sizes"
+            ? [{ wch: 18 }, { wch: 20 }, { wch: 16 }]
+            : [{ wch: 7 }, { wch: 35 }, { wch: 18 }, { wch: 20 }, { wch: 23 }];
+        XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+        XLSX.writeFile(workbook, fileName);
+        status.textContent = `Berhasil menyiapkan ${fileName}. Jumlah baris data: ${rows.length}.`;
+      } catch (error) {
+        status.textContent = `Ekspor gagal: ${error.message}`;
+      } finally {
+        button.disabled = false;
+        button.textContent = originalText;
+      }
+    }
+
     function escapeHtml(value) {
       return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -315,6 +432,24 @@
     }
     ["refreshButton", "dashboardRefreshButton", "sizesRefreshButton"].forEach(id => {
       document.getElementById(id).addEventListener("click", event => refreshData(event.currentTarget));
+    });
+
+    document.querySelectorAll(".export-button").forEach(button => {
+      button.addEventListener("click", () => exportExcel(button.dataset.export, button));
+    });
+    document.getElementById("reportsRefreshButton").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = "Memuat...";
+      try {
+        await loadDashboard();
+        document.getElementById("exportStatus").textContent = "Data laporan berhasil diperbarui dari server.";
+      } catch (error) {
+        document.getElementById("exportStatus").textContent = error.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = "↻ Perbarui Data";
+      }
     });
 
     document.getElementById("participantRows").addEventListener("click", event => {
