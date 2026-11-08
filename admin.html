@@ -145,19 +145,19 @@
             <div class="stat-top"><span>Data Seluruh Peserta</span><span class="stat-icon" style="background:#eaf1ff;color:#2563eb">▤</span></div>
             <strong style="font-size:18px">Laporan Peserta</strong>
             <small>Nama, ukuran, status, dan tanggal pembaruan</small>
-            <button class="btn btn-primary btn-block export-button" type="button" data-export="participants">Unduh Excel</button>
+            <div class="tools" style="margin-top:10px"><button class="btn btn-primary export-button" type="button" data-export="participants">Unduh Excel</button><button class="btn btn-light print-button" type="button" data-print="participants">Cetak</button></div>
           </article>
           <article class="stat">
             <div class="stat-top"><span>Rekap Pesanan</span><span class="stat-icon" style="background:#f2eaff;color:#7c3aed">▥</span></div>
             <strong style="font-size:18px">Rekap Ukuran</strong>
             <small>Jumlah dan persentase setiap ukuran jersey</small>
-            <button class="btn btn-primary btn-block export-button" type="button" data-export="sizes">Unduh Excel</button>
+            <div class="tools" style="margin-top:10px"><button class="btn btn-primary export-button" type="button" data-export="sizes">Unduh Excel</button><button class="btn btn-light print-button" type="button" data-print="sizes">Cetak</button></div>
           </article>
           <article class="stat">
             <div class="stat-top"><span>Data Belum Lengkap</span><span class="stat-icon" style="background:#fff4df;color:#d97706">◷</span></div>
             <strong style="font-size:18px">Belum Mengisi</strong>
             <small>Daftar peserta yang belum memilih ukuran</small>
-            <button class="btn btn-primary btn-block export-button" type="button" data-export="pending">Unduh Excel</button>
+            <div class="tools" style="margin-top:10px"><button class="btn btn-primary export-button" type="button" data-export="pending">Unduh Excel</button><button class="btn btn-light print-button" type="button" data-print="pending">Cetak</button></div>
           </article>
         </section>
         <section class="panel">
@@ -332,6 +332,137 @@
       return { participants, sizes, pending };
     }
 
+    function buildPrintDocument(type) {
+      const report = getReportData();
+      const now = new Date();
+      const dateLabel = new Intl.DateTimeFormat("id-ID", {
+        day: "2-digit", month: "long", year: "numeric"
+      }).format(now);
+      const titles = {
+        participants: "LAPORAN DATA SELURUH PESERTA",
+        sizes: "REKAPITULASI UKURAN JERSEY",
+        pending: "DAFTAR PESERTA BELUM MENGISI UKURAN"
+      };
+      let headers = [];
+      let rows = [];
+
+      if (type === "participants") {
+        headers = ["No.", "Nama Peserta", "Ukuran Jersey", "Status", "Tanggal Update"];
+        rows = report.participants.map(item => [
+          item["No."], item["Nama Peserta"], item["Ukuran Jersey"] || "-",
+          item["Status"], item["Tanggal Update"] || "-"
+        ]);
+      } else if (type === "sizes") {
+        headers = ["No.", "Ukuran Jersey", "Jumlah Pesanan", "Persentase"];
+        rows = report.sizes.map((item, index) => [
+          index + 1, item["Ukuran Jersey"], item["Jumlah Pesanan"], item["Persentase"]
+        ]);
+        rows.push(["", "TOTAL", appData.records.length, "100%"]);
+      } else {
+        headers = ["No.", "Nama Peserta", "Status"];
+        rows = report.pending.map((item, index) => [
+          index + 1, item["Nama Peserta"], item["Status"]
+        ]);
+      }
+
+      const tableHead = headers.map(value => `<th>${escapeHtml(value)}</th>`).join("");
+      const tableBody = rows.length
+        ? rows.map(row => `<tr>${row.map(value => `<td>${escapeHtml(value)}</td>`).join("")}</tr>`).join("")
+        : `<tr><td colspan="${headers.length}" class="empty">Tidak ada data untuk laporan ini.</td></tr>`;
+
+      const summary = type === "sizes"
+        ? `Total jersey: ${appData.records.length}`
+        : type === "pending"
+          ? `Jumlah peserta belum mengisi: ${report.pending.length}`
+          : `Total peserta terdaftar: ${report.participants.length}`;
+
+      return `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(titles[type])}</title>
+<style>
+  @page { size: A4 portrait; margin: 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #172b45; margin: 0; font-size: 11px; }
+  .report-head { text-align: center; border-bottom: 2px solid #172b45; padding-bottom: 12px; margin-bottom: 18px; }
+  .report-head h1 { font-size: 17px; margin: 0 0 5px; letter-spacing: .5px; }
+  .report-head p { font-size: 10px; margin: 0; color: #526174; }
+  h2 { text-align: center; font-size: 13px; margin: 18px 0 5px; }
+  .date { text-align: center; font-size: 10px; color: #526174; margin: 0 0 17px; }
+  .summary { font-weight: bold; margin: 0 0 9px; font-size: 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #aeb9c7; padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { background: #edf2f8; font-weight: bold; text-align: center; }
+  td:first-child { text-align: center; }
+  .empty { text-align: center !important; padding: 18px; color: #64748b; }
+  .signature { width: 220px; margin: 38px 0 0 auto; text-align: center; font-size: 10px; }
+  .signature .space { height: 58px; }
+  .footer { border-top: 1px solid #d6dde7; margin-top: 25px; padding-top: 7px; color: #64748b; font-size: 9px; text-align: center; }
+  @media screen { body { padding: 22px; max-width: 900px; margin: auto; } .print-note { background:#eff6ff; padding:10px; margin-bottom:15px; font-size:12px; } }
+  @media print { .print-note { display:none; } }
+</style>
+</head>
+<body>
+  <div class="print-note">Gunakan perintah cetak pada browser. Pilih kertas A4 dan nonaktifkan header/footer browser bila diperlukan.</div>
+  <header class="report-head">
+    <h1>JERSEY DATA SYSTEM</h1>
+    <p>Laporan Administrasi Data Peserta dan Pemesanan Jersey</p>
+  </header>
+  <h2>${escapeHtml(titles[type])}</h2>
+  <p class="date">Tanggal laporan: ${escapeHtml(dateLabel)}</p>
+  <p class="summary">${escapeHtml(summary)}</p>
+  <table>
+    <thead><tr>${tableHead}</tr></thead>
+    <tbody>${tableBody}</tbody>
+  </table>
+  <div class="signature">
+    <div>Administrator,</div>
+    <div class="space"></div>
+    <div><strong>(........................................)</strong></div>
+  </div>
+  <div class="footer">Dicetak melalui Jersey Data System · ${escapeHtml(dateLabel)}</div>
+</body>
+</html>`;
+    }
+
+    async function printReport(type, button) {
+      // Buka jendela saat klik masih berlangsung agar tidak diblokir browser.
+      const printWindow = window.open("", "_blank");
+      const status = document.getElementById("exportStatus");
+      if (!printWindow) {
+        status.textContent = "Jendela cetak diblokir browser. Izinkan pop-up untuk situs ini, lalu coba lagi.";
+        return;
+      }
+
+      const originalText = button.textContent;
+      button.disabled = true;
+      button.textContent = "Menyiapkan...";
+      status.textContent = "Mengambil data terbaru untuk laporan cetak...";
+      printWindow.document.open();
+      printWindow.document.write("<!DOCTYPE html><html><body style='font-family:Arial;padding:24px'>Menyiapkan laporan...</body></html>");
+      printWindow.document.close();
+
+      try {
+        await loadDashboard();
+        printWindow.document.open();
+        printWindow.document.write(buildPrintDocument(type));
+        printWindow.document.close();
+        printWindow.focus();
+        status.textContent = "Laporan siap dicetak. Atur kertas A4 pada dialog cetak.";
+        printWindow.onload = () => printWindow.print();
+        // Beberapa browser tidak memicu onload setelah document.write pada jendela kosong.
+        printWindow.setTimeout(() => printWindow.print(), 700);
+      } catch (error) {
+        printWindow.document.body.innerHTML = `<p style="font-family:Arial;color:#b91c1c">Gagal menyiapkan laporan: ${escapeHtml(error.message)}</p>`;
+        status.textContent = `Cetak gagal: ${error.message}`;
+      } finally {
+        button.disabled = false;
+        button.textContent = originalText;
+      }
+    }
+
     async function exportExcel(type, button) {
       const status = document.getElementById("exportStatus");
       if (!window.XLSX) {
@@ -436,6 +567,9 @@
 
     document.querySelectorAll(".export-button").forEach(button => {
       button.addEventListener("click", () => exportExcel(button.dataset.export, button));
+    });
+    document.querySelectorAll(".print-button").forEach(button => {
+      button.addEventListener("click", () => printReport(button.dataset.print, button));
     });
     document.getElementById("reportsRefreshButton").addEventListener("click", async event => {
       const button = event.currentTarget;
