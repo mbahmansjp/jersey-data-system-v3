@@ -50,6 +50,13 @@
     .empty{padding:35px;text-align:center;color:var(--muted);font-size:13px}
     .status{font-size:11px;color:var(--muted);padding:13px 20px}
     .notice{padding:12px 14px;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:12px;margin-bottom:18px}
+    .modal-backdrop{position:fixed;inset:0;background:#0b1c32a6;display:grid;place-items:center;padding:18px;z-index:20}
+    .modal-card{width:min(420px,100%);background:#fff;border-radius:17px;padding:25px;box-shadow:var(--shadow)}
+    .modal-card h2{font-size:19px;margin:0 0 6px}.modal-sub{font-size:13px;color:var(--muted);margin:0 0 20px}
+    .modal-card label{display:block;font-size:13px;font-weight:650;margin-bottom:7px}
+    .modal-card select{width:100%;padding:12px;border:1px solid #d9e1ec;border-radius:10px;background:#fff}
+    .modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}
+    .page-view{display:block}.page-view.hidden{display:none!important}
     @media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:720px){.sidebar{position:static;width:auto;height:auto;padding:14px}.brand{padding-bottom:12px}.nav-label,.sidebar-bottom{display:none}.nav-list{display:flex;overflow:auto;gap:5px;margin-top:12px}.nav-btn{white-space:nowrap;width:auto;padding:9px 11px}.main{margin:0;padding:20px 14px}.topbar{align-items:flex-start}.topbar h1{font-size:21px}.user-pill{display:none}.cards{gap:10px}.stat{padding:14px}.stat strong{font-size:23px}.search{min-width:160px;width:100%}.tools{width:100%}.panel-head{align-items:flex-start}}
   </style>
@@ -72,35 +79,72 @@
       <div class="brand"><div class="brand-icon">👕</div><div><strong>JERSEY DATA SYSTEM</strong><small>ADMINISTRATOR PANEL</small></div></div>
       <div class="nav-label">MENU UTAMA</div>
       <div class="nav-list">
-        <button class="nav-btn active" type="button"><span class="ico">▦</span>Dashboard</button>
-        <button class="nav-btn" type="button" id="participantsNav"><span class="ico">♙</span>Data Peserta</button>
-        <button class="nav-btn" type="button" id="sizesNav"><span class="ico">▤</span>Rekap Ukuran</button>
+        <button class="nav-btn active" type="button" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
+        <button class="nav-btn" type="button" data-page="participants"><span class="ico">♙</span>Data Peserta</button>
+        <button class="nav-btn" type="button" data-page="sizes"><span class="ico">▤</span>Rekap Ukuran</button>
       </div>
       <div class="sidebar-bottom"><button id="logoutButton" class="nav-btn" type="button"><span class="ico">↪</span>Logout</button></div>
     </aside>
     <main class="main">
-      <header class="topbar">
-        <div><h1>Dashboard</h1><p>Ringkasan data pemesanan jersey</p></div>
-        <div class="user-pill"><span class="avatar">A</span><span><b>Administrator</b><br><span style="color:#718096">Akun Admin</span></span></div>
-      </header>
-      <div class="notice">Data ditampilkan berdasarkan database peserta dan rekap ukuran yang tersimpan.</div>
-      <section class="cards">
-        <article class="stat"><div class="stat-top"><span>Total Peserta</span><span class="stat-icon" style="background:#eaf1ff;color:#2563eb">♙</span></div><strong id="totalParticipants">0</strong><small>Nama dalam daftar master</small></article>
-        <article class="stat"><div class="stat-top"><span>Sudah Mengisi</span><span class="stat-icon" style="background:#e7f8ed;color:#16a34a">✓</span></div><strong id="filledParticipants">0</strong><small>Peserta sudah memilih ukuran</small></article>
-        <article class="stat"><div class="stat-top"><span>Belum Mengisi</span><span class="stat-icon" style="background:#fff4df;color:#d97706">◷</span></div><strong id="pendingParticipants">0</strong><small>Peserta belum memilih ukuran</small></article>
-        <article class="stat"><div class="stat-top"><span>Total Jersey</span><span class="stat-icon" style="background:#f2eaff;color:#7c3aed">👕</span></div><strong id="totalJerseys">0</strong><small>Jumlah rekap ukuran tersimpan</small></article>
+      <section id="dashboardPage" class="page-view">
+        <header class="topbar">
+          <div><h1>Dashboard</h1><p>Ringkasan data pemesanan jersey</p></div>
+          <div class="user-pill"><span class="avatar">A</span><span><b>Administrator</b><br><span style="color:#718096">Akun Admin</span></span></div>
+        </header>
+        <div class="notice">Data ditampilkan berdasarkan database peserta dan rekap ukuran yang tersimpan.</div>
+        <section class="cards">
+          <article class="stat"><div class="stat-top"><span>Total Peserta</span><span class="stat-icon" style="background:#eaf1ff;color:#2563eb">♙</span></div><strong id="totalParticipants">0</strong><small>Nama dalam daftar master</small></article>
+          <article class="stat"><div class="stat-top"><span>Sudah Mengisi</span><span class="stat-icon" style="background:#e7f8ed;color:#16a34a">✓</span></div><strong id="filledParticipants">0</strong><small>Peserta sudah memilih ukuran</small></article>
+          <article class="stat"><div class="stat-top"><span>Belum Mengisi</span><span class="stat-icon" style="background:#fff4df;color:#d97706">◷</span></div><strong id="pendingParticipants">0</strong><small>Peserta belum memilih ukuran</small></article>
+          <article class="stat"><div class="stat-top"><span>Total Jersey</span><span class="stat-icon" style="background:#f2eaff;color:#7c3aed">👕</span></div><strong id="totalJerseys">0</strong><small>Jumlah rekap ukuran tersimpan</small></article>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>Ringkasan Sistem</h2><p>Status data terbaru dari server</p></div><button id="dashboardRefreshButton" class="btn btn-light" type="button">↻ Muat ulang</button></div>
+          <div style="padding:20px;font-size:13px;color:#64748b" id="dashboardSummary">Memuat ringkasan...</div>
+        </section>
       </section>
-      <section class="panel" id="participantsPanel">
-        <div class="panel-head">
-          <div><h2>Data Peserta</h2><p>Daftar peserta dan status pengisian ukuran</p></div>
-          <div class="tools"><input id="searchInput" class="search" type="search" placeholder="Cari nama peserta..."><button id="refreshButton" class="btn btn-light" type="button">↻ Muat ulang</button></div>
-        </div>
-        <div class="table-wrap">
-          <table><thead><tr><th style="width:55px">No.</th><th>Nama Peserta</th><th>Ukuran</th><th>Status</th><th>Terakhir Update</th></tr></thead><tbody id="participantRows"><tr><td colspan="5" class="empty">Memuat data...</td></tr></tbody></table>
-        </div>
-        <div class="status" id="dataStatus">Menghubungkan ke server...</div>
+
+      <section id="participantsPage" class="page-view hidden">
+        <header class="topbar">
+          <div><h1>Data Peserta</h1><p>Lihat dan perbarui ukuran jersey peserta</p></div>
+          <div class="user-pill"><span class="avatar">A</span><span><b>Administrator</b><br><span style="color:#718096">Akun Admin</span></span></div>
+        </header>
+        <section class="panel" id="participantsPanel">
+          <div class="panel-head">
+            <div><h2>Daftar Peserta</h2><p>Gunakan pencarian untuk menemukan peserta</p></div>
+            <div class="tools"><input id="searchInput" class="search" type="search" placeholder="Cari nama peserta..."><button id="refreshButton" class="btn btn-light" type="button">↻ Muat ulang</button></div>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th style="width:55px">No.</th><th>Nama Peserta</th><th>Ukuran</th><th>Status</th><th>Terakhir Update</th><th>Aksi</th></tr></thead><tbody id="participantRows"><tr><td colspan="6" class="empty">Memuat data...</td></tr></tbody></table>
+          </div>
+          <div class="status" id="dataStatus">Menghubungkan ke server...</div>
+        </section>
+      </section>
+
+      <section id="sizesPage" class="page-view hidden">
+        <header class="topbar">
+          <div><h1>Rekap Ukuran</h1><p>Jumlah pesanan berdasarkan ukuran jersey</p></div>
+          <div class="user-pill"><span class="avatar">A</span><span><b>Administrator</b><br><span style="color:#718096">Akun Admin</span></span></div>
+        </header>
+        <section class="panel">
+          <div class="panel-head"><div><h2>Distribusi Ukuran</h2><p>Rekap dihitung dari data ukuran yang sudah tersimpan</p></div><button id="sizesRefreshButton" class="btn btn-light" type="button">↻ Muat ulang</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Ukuran</th><th>Jumlah Pesanan</th><th>Persentase</th></tr></thead><tbody id="sizeRows"><tr><td colspan="3" class="empty">Memuat rekap...</td></tr></tbody></table></div>
+          <div class="status" id="sizeTotal">Total jersey: 0</div>
+        </section>
       </section>
     </main>
+
+    <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+      <form id="editForm" class="modal-card">
+        <h2 id="editTitle">Ubah Ukuran Jersey</h2>
+        <p id="editParticipantName" class="modal-sub"></p>
+        <input type="hidden" id="editName">
+        <label for="editSize">Pilih ukuran</label>
+        <select id="editSize" required></select>
+        <div id="editMessage" class="message" role="alert"></div>
+        <div class="modal-actions"><button type="button" id="cancelEdit" class="btn btn-light">Batal</button><button type="submit" id="saveEdit" class="btn btn-primary">Simpan Perubahan</button></div>
+      </form>
+    </div>
   </section>
 
   <script>
@@ -158,29 +202,69 @@
       document.getElementById("filledParticipants").textContent = filled;
       document.getElementById("pendingParticipants").textContent = Math.max(0, total - filled);
       document.getElementById("totalJerseys").textContent = jerseyCount;
+      document.getElementById("dashboardSummary").textContent =
+        `${total} peserta terdaftar. ${filled} peserta sudah mengisi ukuran dan ${Math.max(0, total-filled)} peserta belum mengisi.`;
 
       const query = document.getElementById("searchInput").value.trim().toLocaleLowerCase("id");
       const rows = appData.names
-        .filter(name => String(name).toLocaleLowerCase("id").includes(query))
-        .map((name, index) => ({ name, record: recordMap.get(String(name).trim()), index }));
+        .map((name, index) => ({ name, record: recordMap.get(String(name).trim()), index }))
+        .filter(item => String(item.name).toLocaleLowerCase("id").includes(query));
       const tbody = document.getElementById("participantRows");
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="empty">Tidak ada peserta yang cocok.</td></tr>`;
-        return;
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">Tidak ada peserta yang cocok.</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map((item, index) => {
+          const record = item.record;
+          return `<tr>
+            <td>${index + 1}</td>
+            <td><b>${escapeHtml(item.name)}</b></td>
+            <td>${record ? `<b>${escapeHtml(record.size || "-")}</b>` : "—"}</td>
+            <td>${record ? '<span class="badge badge-done">Sudah mengisi</span>' : '<span class="badge badge-pending">Belum mengisi</span>'}</td>
+            <td>${record ? escapeHtml(record.updated || "-") : "—"}</td>
+            <td><button class="btn btn-light edit-button" type="button" data-name="${escapeHtml(item.name)}" data-size="${escapeHtml(record ? record.size : "")}">Edit</button></td>
+          </tr>`;
+        }).join("");
       }
-      tbody.innerHTML = rows.map((item, index) => {
-        const record = item.record;
-        const safeName = escapeHtml(item.name);
-        return `<tr>
-          <td>${index + 1}</td>
-          <td><b>${safeName}</b></td>
-          <td>${record ? `<b>${escapeHtml(record.size || "-")}</b>` : "—"}</td>
-          <td>${record ? '<span class="badge badge-done">Sudah mengisi</span>' : '<span class="badge badge-pending">Belum mengisi</span>'}</td>
-          <td>${record ? escapeHtml(record.updated || "-") : "—"}</td>
-        </tr>`;
+
+      const counts = Object.fromEntries(appData.sizes.map(size => [size, 0]));
+      appData.records.forEach(record => {
+        if (Object.prototype.hasOwnProperty.call(counts, record.size)) counts[record.size]++;
+      });
+      const sizeRows = document.getElementById("sizeRows");
+      sizeRows.innerHTML = appData.sizes.map(size => {
+        const count = counts[size] || 0;
+        const percent = jerseyCount ? Math.round(count / jerseyCount * 100) : 0;
+        return `<tr><td><b>${escapeHtml(size)}</b></td><td>${count}</td><td>${percent}%</td></tr>`;
       }).join("");
+      document.getElementById("sizeTotal").textContent = `Total jersey: ${jerseyCount}`;
+      document.getElementById("dataStatus").textContent =
+        `${appData.names.length} peserta terdaftar · ${appData.records.length} data ukuran tersimpan`;
     }
 
+    function switchPage(page) {
+      ["dashboard", "participants", "sizes"].forEach(name => {
+        document.getElementById(name + "Page").classList.toggle("hidden", name !== page);
+      });
+      document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
+        button.classList.toggle("active", button.dataset.page === page);
+      });
+      const titles = { dashboard: "Dashboard", participants: "Data Peserta", sizes: "Rekap Ukuran" };
+      document.title = `${titles[page]} | Jersey Data System`;
+    }
+
+    function openEditModal(name, size) {
+      document.getElementById("editName").value = name;
+      document.getElementById("editParticipantName").textContent = name;
+      document.getElementById("editSize").innerHTML =
+        appData.sizes.map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join("");
+      document.getElementById("editSize").value = size || appData.sizes[0] || "";
+      document.getElementById("editMessage").textContent = "";
+      document.getElementById("editModal").classList.remove("hidden");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.add("hidden");
+    }
     function escapeHtml(value) {
       return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -211,10 +295,14 @@
       }
     });
 
+    document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
+      button.addEventListener("click", () => switchPage(button.dataset.page));
+    });
     document.getElementById("searchInput").addEventListener("input", renderDashboard);
-    document.getElementById("refreshButton").addEventListener("click", async () => {
-      const button = document.getElementById("refreshButton");
+
+    async function refreshData(button) {
       button.disabled = true;
+      const original = button.textContent;
       button.textContent = "Memuat...";
       try {
         await loadDashboard();
@@ -222,7 +310,39 @@
         document.getElementById("dataStatus").textContent = error.message;
       } finally {
         button.disabled = false;
-        button.textContent = "↻ Muat ulang";
+        button.textContent = original;
+      }
+    }
+    ["refreshButton", "dashboardRefreshButton", "sizesRefreshButton"].forEach(id => {
+      document.getElementById(id).addEventListener("click", event => refreshData(event.currentTarget));
+    });
+
+    document.getElementById("participantRows").addEventListener("click", event => {
+      const button = event.target.closest(".edit-button");
+      if (button) openEditModal(button.dataset.name, button.dataset.size);
+    });
+    document.getElementById("cancelEdit").addEventListener("click", closeEditModal);
+    document.getElementById("editModal").addEventListener("click", event => {
+      if (event.target.id === "editModal") closeEditModal();
+    });
+    document.getElementById("editForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const saveButton = document.getElementById("saveEdit");
+      const message = document.getElementById("editMessage");
+      saveButton.disabled = true;
+      saveButton.textContent = "Menyimpan...";
+      message.textContent = "";
+      try {
+        const name = document.getElementById("editName").value;
+        const size = document.getElementById("editSize").value;
+        await apiRequest("adminSaveSize", { token: adminToken, name, size });
+        await loadDashboard();
+        closeEditModal();
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Simpan Perubahan";
       }
     });
 
